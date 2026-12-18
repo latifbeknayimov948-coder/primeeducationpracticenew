@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRIME EDUCATION</title><link rel="icon" href="/favicon.png"><script src="/config.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-size:19px;font-family:system-ui,Segoe UI,Arial;color:#eaf0ff;background:linear-gradient(135deg,#0a2a6b,#0b1a3f 60%,#1b2a55);min-height:100vh;display:flex}
+nav{font-size:18px;width:240px;padding:16px;background:#0a2360;border-right:1px solid #1d3d8f;position:sticky;top:0;height:100vh}
+nav h2{margin:0 0 12px;font-size:19px;display:flex;align-items:center;gap:8px}nav h2 img{width:38px;height:38px;border-radius:9px}
+nav a{display:block;padding:10px 12px;border-radius:10px;cursor:pointer;margin-bottom:4px}nav a:hover,nav a.on{background:#1a47c4}
+main{flex:1;padding:24px;max-width:900px}h1{margin:0 0 6px}.card{background:#10285f;border:1px solid #1d3d8f;border-radius:14px;padding:16px;margin:12px 0}
+.day{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #1d3d8f;cursor:pointer;gap:10px}.day:last-child{border-bottom:0}.day:hover{background:#142f70}.day.lock{opacity:.4;cursor:default}.day.lock:hover{background:none}
+.b{font-size:17px;background:#ff9d3a;color:#1a1200;border:0;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;margin:6px 6px 6px 0}
+input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid #2c4fa8;background:#081537;color:#fff;font-size:17px;margin:8px 0}
+.tag{font-size:12px;background:#1a47c4;border-radius:6px;padding:2px 8px;margin-left:6px}.ok{color:#5be08a}.muted{color:#9fb3e8}.err{color:#ff8a8a;min-height:22px;font-size:15px}
+a.lnk{color:#7db0ff;font-weight:700;word-break:break-all}.bar{background:#0c1f4d;border-radius:8px;height:12px;margin-top:8px}.bar i{display:block;height:12px;border-radius:8px;background:#ff9d3a}
+.center{max-width:460px;margin:8vh auto;text-align:center}.center img{width:140px;border-radius:18px}
+body.light{background:#eef3ff;color:#0b1a3f}body.light nav{background:#dbe6ff;border-color:#b7c9f5}body.light nav a.on{color:#fff}body.light .card{background:#fff;border-color:#c5d3f5}body.light .day{border-color:#d3def7}body.light .day:hover{background:#e6eeff}body.light input[type=text]{background:#fff;color:#0b1a3f;border-color:#9fb3e8}body.light .muted{color:#4a5f95}body.light .bar{background:#dbe6ff}
+#th{background:none;border:1px solid #5b7fd6;color:inherit;border-radius:8px;cursor:pointer;font-size:16px;margin-left:auto}
+body.auth nav{display:none}.hide{display:none}
+@media(max-width:700px){body{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;flex-wrap:wrap;gap:4px}nav h2{width:100%;margin:0}}
+</style></head><body class="auth">
+<nav><h2><img src="/logo.png" alt=""><span>PRIME EDUCATION</span><button id="th" title="Kun/Tun">🌓</button></h2>
+<div style="margin-bottom:10px"><b>LATIFBEK NAYIMOV</b><div id="nm" class="muted"></div></div>
+<a data-p="home">Kunlarim</a><a data-p="ach">Yutuqlarim</a><a id="out" class="muted">Ismni almashtirish</a></nav>
+<main id="m"></main>
+<script>
+const AV=19; // yuklangan Practice Day soni (1..19). Yangi mock qo'shilganda shu raqamni oshiring
+const $=i=>document.getElementById(i),M=$('m');
+const SEC=[['listening','Listening'],['reading','Reading'],['writing','Writing']];
+const nm=()=>localStorage.getItem('pe_name');
+const prog=d=>{try{return JSON.parse(localStorage.getItem('pe:'+nm().toLowerCase()+':'+d))||{}}catch(e){return{}}};
+const done=(p,s)=>!!(p.completed&&p.completed[s]),cnt=p=>SEC.filter(s=>done(p,s[0])).length;
+const sc=(p,s)=>done(p,s)&&s!=='writing'&&p.score&&p.score[s]!=null?' · '+p.score[s]+'/40':'';
+function theme(l){document.body.classList.toggle('light',l);localStorage.setItem('pe_theme',l?'light':'dark')}
+theme(localStorage.getItem('pe_theme')==='light');$('th').onclick=()=>theme(!document.body.classList.contains('light'));
+$('out').onclick=()=>{localStorage.removeItem('pe_name');location.reload()};
+document.querySelectorAll('nav a[data-p]').forEach(a=>a.onclick=()=>page(a.dataset.p));
+function welcome(){document.body.classList.add('auth');M.innerHTML=`<div class="center"><img src="/logo.png" alt=""><h1>Assalomu alaykum! Kursimizga xush kelibsiz.</h1><p class="muted">Online o'qishni xohlasangiz, davom etish tugmasini bosing.</p><button class="b" onclick="ask()">Davom etish</button></div>`}
+function ask(){M.innerHTML=`<div class="center card"><h1>Ismingizni kiriting</h1><p class="muted">Shu ism butun mock test davomida ishlatiladi.</p><input type="text" id="fn" placeholder="Ism va familiya (masalan: Davron Ochilov)" autocomplete="name"><div class="err" id="er"></div><button class="b" onclick="go()">Boshlash</button><p class="muted">Telegram botimiz: <a class="lnk" target="_blank" rel="noopener" href="${PE.BOT_LINK}">${PE.BOT_LINK}</a></p></div>`;$('fn').onkeydown=e=>{if(e.key==='Enter')go()}}
+function go(){const v=$('fn').value.replace(/\s+/g,' ').trim();if(v.length<3){$('er').textContent="Ismingizni to'liq yozing";return}localStorage.setItem('pe_name',v);start()}
+function start(){if(!nm())return welcome();document.body.classList.remove('auth');$('nm').textContent=nm();page('home')}
+function page(p){document.querySelectorAll('nav a[data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===p));p==='ach'?ach():home()}
+function home(){const h=(parseInt(localStorage.getItem('pe_active')||'0')/3600).toFixed(1);let t=`<h1>Sizning 30 kuningiz</h1><div class="muted">Saytda faol bo'lgan vaqt: ${h} soat</div><div class="card">`;
+ for(let n=1;n<=30;n++){if(n>AV){t+=`<div class="day lock"><span>🔒 ${n}‑kun <b>Practice Day ${n}</b></span><span class="muted">Yuklanmoqda…</span></div>`;continue}
+  const p=prog(n),ok=cnt(p)===3;t+=`<div class="day" onclick="day(${n})"><span>${ok?'✅':n}‑kun <b>Practice Day ${n}</b></span><span class="muted">${SEC.map(s=>s[1][0]+(done(p,s[0])?'✓':'')).join(' · ')}</span></div>`}
+ M.innerHTML=t+'</div>'}
+function day(n){const p=prog(n),pc=Math.round(cnt(p)/3*100);let t=`<a class="muted" style="cursor:pointer" onclick="page('home')">← Barcha kunlar</a><h1>${n}‑kun · Practice Day ${n}</h1><div class="card"><b>📊 ${pc}% bajarildi</b><div class="bar"><i style="width:${pc}%"></i></div></div><div class="card">`;
+ SEC.forEach((s,i)=>{const d=done(p,s[0]),op=i===0||done(p,SEC[i-1][0]);t+=`<div class="day${op||d?'':' lock'}" ${op||d?`onclick="location.href='/mock/day-${n}.html'"`:''}><span>${d?'✅':op?'▶️':'🔒'} ${i+1}. ${s[1]}${sc(p,s[0])}</span>${s[0]==='writing'&&d?`<span class="muted">${p.sent?"Telegram'ga yuborildi":'yuborilmadi'}</span>`:''}</div>`});
+ M.innerHTML=t+'</div>'+(AV?'':'')}
+function ach(){const rows=[];for(let n=1;n<=AV;n++){const p=prog(n);if(cnt(p))rows.push(`<div class="day" onclick="day(${n})"><span>${cnt(p)===3?'✅':'▶️'} ${n}‑kun · Practice Day ${n}</span><span class="muted">L${sc(p,'listening')||''} · R${sc(p,'reading')||''} · W${done(p,'writing')?' ✓':''}</span></div>`)}
+ M.innerHTML=`<h1>Yutuqlarim</h1><div class="card">${rows.join('')||'<span class="muted">Hali natija yo\'q. Birinchi testni boshlang!</span>'}</div>`}
+setInterval(()=>{if(document.visibilityState==='visible'&&nm())localStorage.setItem('pe_active',String(parseInt(localStorage.getItem('pe_active')||'0')+60))},60000);
+start();
+</script></body></html>
